@@ -4,7 +4,8 @@ import { FaFacebookF, FaTwitter, FaInstagram, FaYoutube } from "react-icons/fa";
 const Footer = () => {
   return (
     <footer className="bg-base-200 text-base-content pt-10">
-      <div className="container mx-auto px-4">
+      <div className="w-11/12 mx-auto">
+        <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-6 border-b border-base-300">
           
           {/* Website Info */}
@@ -43,6 +44,7 @@ const Footer = () => {
         <div className="text-center py-4 text-sm">
           © {new Date().getFullYear()} Wander BD. All rights reserved.
         </div>
+      </div>
       </div>
     </footer>
   );
