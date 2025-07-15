@@ -16,7 +16,7 @@ const Navbar = () => {
   return (
     <div className="bg-base-100 shadow-md">
         <div className="navbar w-11/12 mx-auto">
-      {/* Left: Logo and Mobile Menu */}
+      {/* Start: Logo & Mobile Menu */}
       <div className="navbar-start">
         <div className="dropdown">
           <button tabIndex={0} className="btn btn-ghost lg:hidden">
@@ -27,7 +27,7 @@ const Navbar = () => {
               viewBox="0 0 24 24"
               stroke="currentColor"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
           <ul
@@ -35,11 +35,6 @@ const Navbar = () => {
             className="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52"
           >
             {navItems}
-            <li>
-              <NavLink to="/login">
-                <button className="btn btn-sm btn-primary w-full">Login / Register</button>
-              </NavLink>
-            </li>
           </ul>
         </div>
 
@@ -56,10 +51,10 @@ const Navbar = () => {
         </ul>
       </div>
 
-      {/* Right: Login Button (Desktop) */}
-      <div className="navbar-end hidden lg:flex">
+      {/* End: Login Button (Visible Always) */}
+      <div className="navbar-end">
         <NavLink to="/login">
-          <button className="btn btn-primary">Login</button>
+          <button className="btn btn-primary btn-sm md:btn-md">Login</button>
         </NavLink>
       </div>
     </div>
