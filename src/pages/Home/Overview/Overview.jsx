@@ -19,15 +19,15 @@ const Overview = () => {
           </ul>
         </div>
 
-        {/* Video Embed */}
+        {/* Responsive Video Embed */}
         <div className="lg:w-1/2 w-full">
-          <div className="w-200 h-100 rounded-xl overflow-hidden shadow-lg">
+          <div className="relative w-full pt-[56.25%] rounded-xl overflow-hidden shadow-lg">
             <iframe
               src="https://www.youtube.com/embed/ZEbc1hBX4Z4"
               title="The Most Amazing Places in Bangladesh"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
-              className="w-full h-full"
+              className="absolute top-0 left-0 w-full h-full"
             ></iframe>
           </div>
         </div>
