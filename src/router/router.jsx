@@ -1,9 +1,14 @@
 import { createBrowserRouter } from "react-router-dom";
 import RootLayout from "../layouts/RootLayout";
 import AuthLayout from "../layouts/AuthLayout";
+
 import Home from "../pages/Home/Home/Home";
 import Login from "../pages/Authentication/Login/Login";
 import Register from "../pages/Authentication/Register/Register";
+import StoryDetails from "../pages/Story/StoryDetails"; 
+import PrivateRoute from "../routes/PrivateRoute";
+
+
 
 export const router = createBrowserRouter([
   {
@@ -13,6 +18,14 @@ export const router = createBrowserRouter([
       {
         index: true,
         Component: Home,
+      },
+      {
+        path: "story/:id",
+        element: (
+          <PrivateRoute>
+            <StoryDetails />
+          </PrivateRoute>
+        ),
       },
     ],
   },
