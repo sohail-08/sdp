@@ -7,6 +7,7 @@ import Login from "../pages/Authentication/Login/Login";
 import Register from "../pages/Authentication/Register/Register";
 import StoryDetails from "../pages/Story/StoryDetails"; 
 import PrivateRoute from "../routes/PrivateRoute";
+import PackageDetailsPage from "../pages/PackageDetails/PackageDetailsPage/PackageDetailsPage";
 
 
 
@@ -24,6 +25,14 @@ export const router = createBrowserRouter([
         element: (
           <PrivateRoute>
             <StoryDetails />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: "package/:id",  // new route for package details with param id
+        element: (
+          <PrivateRoute>
+            <PackageDetailsPage />
           </PrivateRoute>
         ),
       },
