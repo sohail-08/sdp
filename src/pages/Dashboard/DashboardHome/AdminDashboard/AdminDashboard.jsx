@@ -1,6 +1,7 @@
 import { useState } from "react";
-import EditProfileModal from "../../components/Shared/EditProfileModal";
-import { useAuth } from "../../hooks/useAuth";
+
+import EditProfileModal from "../../../../components/EditProfileModal";
+import useAuth from "../../../../hooks/useAuth";
 
 const AdminDashboard = () => {
   const { user } = useAuth(); // Assuming user context includes role/info

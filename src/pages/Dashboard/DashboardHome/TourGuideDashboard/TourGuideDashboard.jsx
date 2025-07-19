@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useAuth } from "../../../../hooks/useAuth";
+import  useAuth  from "../../../../hooks/useAuth";
 import EditProfileModal from "../../../../components/EditProfileModal";
 
 const TourGuideDashboard = () => {

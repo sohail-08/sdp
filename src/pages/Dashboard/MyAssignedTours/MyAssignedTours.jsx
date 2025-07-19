@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Dialog } from "@headlessui/react";
-import { Button } from "@/components/ui/button"; // Adjust as per your UI setup
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 // import axios from "axios"; // Uncomment when backend is ready
 
@@ -100,20 +99,20 @@ const MyAssignedTours = () => {
                 <td>${tour.price}</td>
                 <td>{tour.status}</td>
                 <td className="space-x-2">
-                  <Button
+                  <button
                     disabled={tour.status !== "In Review"}
                     onClick={() => acceptTourMutation.mutate(tour._id)}
-                    className="btn btn-success btn-sm"
+                    className={`btn btn-success btn-sm ${tour.status !== "In Review" ? "opacity-50 cursor-not-allowed" : ""}`}
                   >
                     Accept
-                  </Button>
+                  </button>
                   {tour.status === "In Review" && (
-                    <Button
+                    <button
                       onClick={() => openRejectModal(tour)}
                       className="btn btn-error btn-sm"
                     >
                       Reject
-                    </Button>
+                    </button>
                   )}
                 </td>
               </tr>
@@ -133,12 +132,12 @@ const MyAssignedTours = () => {
               <span className="font-semibold">{selectedTour?.packageName}</span>?
             </Dialog.Description>
             <div className="mt-4 flex justify-end space-x-2">
-              <Button className="btn" onClick={() => setIsModalOpen(false)}>
+              <button className="btn" onClick={() => setIsModalOpen(false)}>
                 Cancel
-              </Button>
-              <Button className="btn btn-error" onClick={confirmReject}>
+              </button>
+              <button className="btn btn-error" onClick={confirmReject}>
                 Confirm Reject
-              </Button>
+              </button>
             </div>
           </Dialog.Panel>
         </div>

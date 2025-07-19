@@ -1,7 +1,6 @@
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { Dialog } from "@headlessui/react";
-import { Button } from "@/components/ui/button"; // adjust to your button setup
 
 const JoinAsTourGuide = () => {
   const { register, handleSubmit, reset } = useForm();
@@ -56,9 +55,9 @@ const JoinAsTourGuide = () => {
         </div>
 
         <div className="text-center">
-          <Button type="submit" className="btn btn-primary">
+          <button type="submit" className="btn btn-primary">
             Submit Application
-          </Button>
+          </button>
         </div>
       </form>
 
@@ -75,9 +74,9 @@ const JoinAsTourGuide = () => {
               Thank you for applying. Our team will review your request and get back to you soon.
             </Dialog.Description>
             <div className="mt-4 text-right">
-              <Button onClick={() => setIsOpen(false)} className="btn btn-success">
+              <button onClick={() => setIsOpen(false)} className="btn btn-success">
                 Close
-              </Button>
+              </button>
             </div>
           </Dialog.Panel>
         </div>
