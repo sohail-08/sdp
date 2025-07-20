@@ -1,10 +1,12 @@
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
 import useAuth from "../../../hooks/useAuth";
+import useUserRole from "../../../hooks/useUserRole";
 
 const Navbar = () => {
   const { user, logout } = useAuth();
   const [loading, setLoading] = useState(false);
+  const { role } = useUserRole(); // Get the role (tourist/admin/tourGuide)
 
   const navLinkClass = ({ isActive }) =>
     isActive ? "text-primary font-semibold" : "hover:text-primary";
@@ -15,6 +17,22 @@ const Navbar = () => {
       <li><NavLink to="/community" className={navLinkClass}>Community</NavLink></li>
       <li><NavLink to="/about" className={navLinkClass}>About Us</NavLink></li>
       <li><NavLink to="/trips" className={navLinkClass}>Trips</NavLink></li>
+      {user && (
+        <li>
+          <NavLink
+            to={
+              role === "admin"
+                ? "/dashboard/profile"
+                : role === "tourGuide"
+                ? "/dashboard/profile"
+                : "/dashboard/profile"
+            }
+            className={navLinkClass}
+          >
+            Dashboard
+          </NavLink>
+        </li>
+      )}
     </>
   );
 
@@ -67,7 +85,7 @@ const Navbar = () => {
           </ul>
         </div>
 
-        {/* End: Login or Logout Button */}
+        {/* End: Login or Logout */}
         <div className="navbar-end">
           {user ? (
             <button

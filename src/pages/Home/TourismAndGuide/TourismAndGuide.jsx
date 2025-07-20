@@ -2,7 +2,8 @@ import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import useAxiosSecure from "../../hooks/useAxiosSecure";
+import useAxiosSecure from "../../../hooks/useAxioSecure";
+
 
 const getRandomItems = (arr, count) => {
   const shuffled = [...arr].sort(() => 0.5 - Math.random());
@@ -13,22 +14,22 @@ const TourismAndGuide = () => {
   const axiosSecure = useAxiosSecure();
 
   // Fetch packages
-  const { data: packages = [], isLoading: packagesLoading, error: packagesError } = useQuery(
-    ["packages"],
-    async () => {
-      const res = await axiosSecure.get("/packages");
-      return res.data;
-    }
-  );
+ const { data: packages = [], isLoading: packagesLoading, error: packagesError } = useQuery({
+  queryKey: ["packages"],
+  queryFn: async () => {
+    const res = await axiosSecure.get("/packages");
+    return res.data;
+  }
+});
 
   // Fetch tour guides
-  const { data: guides = [], isLoading: guidesLoading, error: guidesError } = useQuery(
-    ["tourGuides"],
-    async () => {
-      const res = await axiosSecure.get("/tour-guides");
-      return res.data;
-    }
-  );
+ const { data: guides = [], isLoading: guidesLoading, error: guidesError } = useQuery({
+  queryKey: ["tourGuides"],
+  queryFn: async () => {
+    const res = await axiosSecure.get("/tour-guides");
+    return res.data;
+  }
+});
 
   if (packagesLoading || guidesLoading) return <p>Loading...</p>;
   if (packagesError) return <p>Error loading packages: {packagesError.message}</p>;

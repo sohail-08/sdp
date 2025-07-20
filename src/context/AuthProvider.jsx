@@ -2,38 +2,22 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { useEffect, useState } from "react";
 import { auth } from "../firebase/firebase.init";
 import AuthContext from "./AuthContext";
-import { doc, getDoc } from "firebase/firestore";
-import { db } from "../firebase/firebase.init"; // ensure this is exported
 
 const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);       // Firebase user
+  const [loading, setLoading] = useState(true); // Auth state loading
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       if (firebaseUser) {
-        try {
-          const userRef = doc(db, "users", firebaseUser.uid);
-          const userSnap = await getDoc(userRef);
-
-          if (userSnap.exists()) {
-            const userData = userSnap.data();
-            // Merge Firebase user and Firestore user data
-            const fullUser = {
-              ...firebaseUser,
-              role: userData.role || "tourist", // default role
-              displayName: firebaseUser.displayName || userData.name,
-              photoURL: firebaseUser.photoURL || userData.photoURL,
-            };
-            setUser(fullUser);
-          } else {
-            // No extra data, just use Firebase user
-            setUser({ ...firebaseUser, role: "tourist" });
-          }
-        } catch (err) {
-          console.error("Failed to fetch user data:", err);
-          setUser({ ...firebaseUser, role: "tourist" }); // fail-safe
-        }
+        // Only use Firebase user data; role will be fetched separately
+        const basicUser = {
+          uid: firebaseUser.uid,
+          email: firebaseUser.email,
+          displayName: firebaseUser.displayName,
+          photoURL: firebaseUser.photoURL,
+        };
+        setUser(basicUser);
       } else {
         setUser(null);
       }
