@@ -1,19 +1,28 @@
 import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { Dialog } from "@headlessui/react";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
+
 
 const JoinAsTourGuide = () => {
   const { register, handleSubmit, reset } = useForm();
   const [isOpen, setIsOpen] = useState(false);
+  const axiosSecure = useAxiosSecure(); 
 
-  const onSubmit = (data) => {
-    console.log("Application Data:", data);
+  const onSubmit = async (data) => {
+    try {
+      const res = await axiosSecure.post("/applications", data); 
 
-    // TODO: Send application to backend API here
-    // Example: axios.post('/api/apply-tour-guide', data)
-
-    setIsOpen(true);
-    reset();
+      if (res.data.insertedId || res.data.success) {
+        setIsOpen(true);
+        reset();
+      } else {
+        alert("Something went wrong. Please try again.");
+      }
+    } catch (error) {
+      console.error("Application submission error:", error);
+      alert("Failed to submit application.");
+    }
   };
 
   return (

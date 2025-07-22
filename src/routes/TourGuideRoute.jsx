@@ -4,7 +4,7 @@ import Loading from "../components/Loading";
 
 
 const TourGuideRoute = ({ children }) => {
-  const { user, loading, role } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
 
   if (loading) return <Loading />;
@@ -13,7 +13,7 @@ const TourGuideRoute = ({ children }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  if (role !== "tour-guide") {
+  if (user.role !== "tourGuide") {
     return (
       <div className="text-center mt-20">
         <h2 className="text-2xl font-semibold text-red-600">Access Denied</h2>

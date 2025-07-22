@@ -44,7 +44,7 @@ const DashboardLayout = () => {
           )}
 
           {/* Tour Guide */}
-          {user.role === "tour-guide" && (
+          {user.role === "tourGuide" && (
             <NavLink to="/dashboard/my-assigned-tours" className="btn btn-ghost justify-start">
               <FaClipboardList className="mr-2" /> Assigned Tours
             </NavLink>

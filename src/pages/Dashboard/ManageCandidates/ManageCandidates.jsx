@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 // import axios from "axios"; // Uncomment when backend is ready
 import Swal from "sweetalert2";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
@@ -97,7 +97,6 @@ const ManageCandidates = () => {
                 <th>Application Title</th>
                 <th>Reason</th>
                 <th>CV</th>
-                <th>Role</th>
                 <th className="text-center">Actions</th>
               </tr>
             </thead>
@@ -126,9 +125,9 @@ const ManageCandidates = () => {
                         View CV
                       </a>
                     </td>
-                    <td className="capitalize">{candidate.role}</td>
                     <td className="text-center space-x-2">
-                      <button
+                     <div className="flex gap-3">
+                       <button
                         onClick={() => handleAccept(candidate)}
                         className="btn btn-sm btn-success tooltip"
                         data-tip="Accept"
@@ -142,6 +141,7 @@ const ManageCandidates = () => {
                       >
                         <FaTimesCircle />
                       </button>
+                     </div>
                     </td>
                   </tr>
                 ))
