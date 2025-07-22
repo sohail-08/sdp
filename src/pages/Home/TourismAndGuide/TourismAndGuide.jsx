@@ -2,7 +2,7 @@ import { Tab, Tabs, TabList, TabPanel } from "react-tabs";
 import "react-tabs/style/react-tabs.css";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import useAxiosSecure from "../../../hooks/useAxioSecure";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 
 const getRandomItems = (arr, count) => {

@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
-import useAxiosSecure from "../../../hooks/useAxioSecure";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 
 const AddPackage = () => {
