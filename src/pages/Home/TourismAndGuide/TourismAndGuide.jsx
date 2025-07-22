@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 
+
 const getRandomItems = (arr, count) => {
   const shuffled = [...arr].sort(() => 0.5 - Math.random());
   return shuffled.slice(0, count);
@@ -14,22 +15,23 @@ const TourismAndGuide = () => {
   const axiosSecure = useAxiosSecure();
 
   // Fetch packages
- const { data: packages = [], isLoading: packagesLoading, error: packagesError } = useQuery({
-  queryKey: ["packages"],
-  queryFn: async () => {
-    const res = await axiosSecure.get("/packages");
-    return res.data;
-  }
-});
+  const { data: packages = [], isLoading: packagesLoading, error: packagesError } = useQuery({
+    queryKey: ["packages"],
+    queryFn: async () => {
+      const res = await axiosSecure.get("/packages");
+      return res.data;
+    }
+  });
 
   // Fetch tour guides
- const { data: guides = [], isLoading: guidesLoading, error: guidesError } = useQuery({
-  queryKey: ["tourGuides"],
-  queryFn: async () => {
-    const res = await axiosSecure.get("/tour-guides");
-    return res.data;
-  }
-});
+  const { data: guides = [], isLoading: guidesLoading, error: guidesError } = useQuery({
+    queryKey: ["tourGuides"],
+    queryFn: async () => {
+      const res = await axiosSecure.get("/tour-guides");
+      return res.data;
+    }
+  });
+
 
   if (packagesLoading || guidesLoading) return <p>Loading...</p>;
   if (packagesError) return <p>Error loading packages: {packagesError.message}</p>;
@@ -91,7 +93,9 @@ const TourismAndGuide = () => {
                   <div className="card-body">
                     <h3 className="card-title">{guide.name}</h3>
                     <p className="text-sm">Experience: {guide.experience}</p>
-                    <p className="text-sm">Languages: {guide.language}</p>
+                    <p className="text-sm">
+                      Languages: {Array.isArray(guide.languages) ? guide.languages.join(", ") : guide.languages}
+                    </p>
                     <p className="text-sm">Specialty: {guide.specialty}</p>
                     <div className="card-actions justify-end">
                       <Link to={`/guides/${guide._id}`}>

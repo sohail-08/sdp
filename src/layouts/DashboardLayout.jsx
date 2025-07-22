@@ -37,7 +37,7 @@ const DashboardLayout = () => {
               <NavLink to="/dashboard/my-bookings" className="btn btn-ghost justify-start">
                 <FaSuitcase className="mr-2" /> My Bookings
               </NavLink>
-              <NavLink to="/dashboard/join-as-guide" className="btn btn-ghost justify-start">
+              <NavLink to="/dashboard/join-as-tour-guide" className="btn btn-ghost justify-start">
                 <FaUserTie className="mr-2" /> Join as Guide
               </NavLink>
             </>

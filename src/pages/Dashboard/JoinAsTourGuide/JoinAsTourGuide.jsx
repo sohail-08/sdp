@@ -4,7 +4,6 @@ import { Dialog } from "@headlessui/react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useAuth from "../../../hooks/useAuth";
 
-
 const JoinAsTourGuide = () => {
   const { register, handleSubmit, reset } = useForm();
   const [isOpen, setIsOpen] = useState(false);
@@ -18,8 +17,8 @@ const JoinAsTourGuide = () => {
         name: user?.displayName || "Unknown",
         email: user?.email,
         photoURL: user?.photoURL || "",
-        status: "pending", // optional, for backend filtering
-        submittedAt: new Date().toISOString(), // optional, for timestamp
+        status: "pending",
+        submittedAt: new Date().toISOString(),
       };
 
       const res = await axiosSecure.post("/applications", applicationData);
@@ -61,6 +60,59 @@ const JoinAsTourGuide = () => {
             className="w-full mt-1 textarea textarea-bordered"
             rows="4"
             placeholder="Share your passion, experience, or interest"
+          ></textarea>
+        </div>
+
+        {/* ✅ New Input: Experience */}
+        <div>
+          <label className="block font-medium">Experience</label>
+          <input
+            type="text"
+            {...register("experience", { required: true })}
+            className="w-full mt-1 input input-bordered"
+            placeholder="e.g. 3 years in Dhaka, Cox's Bazar, and Bandarban"
+          />
+        </div>
+
+        {/* ✅ New Input: Languages */}
+        <div>
+          <label className="block font-medium mb-1">Languages</label>
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              "Bangla",
+              "English",
+              "Hindi",
+              "Arabic",
+              "Mandarin",
+              "Spanish",
+              "French",
+              "Russian",
+              "German",
+              "Japanese",
+            ].map((lang) => (
+              <label key={lang} className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  value={lang}
+                  {...register("languages", { required: true })}
+                  className="checkbox checkbox-primary"
+                />
+                <span>{lang}</span>
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-gray-500 mt-1">Select one or more languages.</p>
+        </div>
+
+
+        {/* ✅ New Input: Specialty */}
+        <div>
+          <label className="block font-medium">Specialty</label>
+          <textarea
+            {...register("specialty", { required: true })}
+            className="w-full mt-1 textarea textarea-bordered"
+            rows="2"
+            placeholder="e.g. Mountain trekking, city tours, cultural experiences"
           ></textarea>
         </div>
 

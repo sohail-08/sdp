@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 const TourGuideCard = ({ guide }) => {
   return (
     <Link
-      to={`/guides/${guide.id}`}
+      to={`/guides/${guide._id}`}
       className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 group"
     >
       <img
@@ -17,7 +17,7 @@ const TourGuideCard = ({ guide }) => {
           <span className="font-medium">Experience:</span> {guide.experience}
         </p>
         <p className="text-sm text-gray-600">
-          <span className="font-medium">Languages:</span> {guide.language}
+          <span className="font-medium">Languages:</span> {Array.isArray(guide.languages) ? guide.languages.join(", ") : guide.languages}  
         </p>
       </div>
     </Link>

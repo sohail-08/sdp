@@ -10,7 +10,6 @@ import BookingForm from "../BookingForm/BookingForm";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import useAuth from "../../../hooks/useAuth";
 
-
 const PackageDetailsPage = () => {
   const { id } = useParams();
   const axiosSecure = useAxiosSecure();
@@ -45,31 +44,28 @@ const PackageDetailsPage = () => {
     },
   });
 
-  const dummyGuides = [
-    {
-      id: 1,
-      name: "Fahim Rahman",
-      image: "https://i.ibb.co/3RLt4Jx/guide1.jpg",
-      experience: "5 years",
-      language: "Bangla, English",
+  // ✅ Fetch tour guides from backend
+  const {
+    data: tourGuides = [],
+    isLoading: guideLoading,
+    isError: guideError,
+    error: guideFetchError,
+  } = useQuery({
+    queryKey: ["tourGuides"],
+    queryFn: async () => {
+      const res = await axiosSecure.get("/tour-guides");
+      return res.data;
     },
-    {
-      id: 2,
-      name: "Shamima Akter",
-      image: "https://i.ibb.co/jLGJW6y/guide2.jpg",
-      experience: "3 years",
-      language: "Bangla",
-    },
-  ];
+  });
 
-  if (packageLoading || userLoading) {
+  if (packageLoading || userLoading || guideLoading) {
     return <p className="text-center">Loading...</p>;
   }
 
-  if (packageError || userError) {
+  if (packageError || userError || guideError) {
     return (
       <p className="text-center text-red-500">
-        {packageFetchError?.message || userFetchError?.message}
+        {packageFetchError?.message || userFetchError?.message || guideFetchError?.message}
       </p>
     );
   }
@@ -85,7 +81,7 @@ const PackageDetailsPage = () => {
 
       <TourPlan plan={parseItinerary(tourPackage.itinerary)} />
 
-      <TourGuideList guides={dummyGuides} />
+      <TourGuideList guides={tourGuides} /> {/* ✅ Using fetched data */}
 
       <section className="my-12">
         <h2 className="text-3xl font-bold mb-6 border-b-2 border-primary pb-2">
@@ -94,7 +90,7 @@ const PackageDetailsPage = () => {
         <BookingForm
           packageName={tourPackage.title}
           user={currentUser}
-          guides={dummyGuides}
+          guides={tourGuides}
         />
       </section>
     </div>

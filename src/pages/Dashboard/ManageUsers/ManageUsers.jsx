@@ -1,8 +1,9 @@
 import { useState } from "react";
 import Select from "react-select";
 import { useQuery } from "@tanstack/react-query";
-// import axios from "axios"; // Uncomment when backend is ready
 import { FaSearch } from "react-icons/fa";
+import Swal from "sweetalert2";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 const roleOptions = [
   { value: "all", label: "All Roles" },
@@ -14,35 +15,42 @@ const roleOptions = [
 const ManageUsers = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedRole, setSelectedRole] = useState(roleOptions[0]);
+  const axiosSecure = useAxiosSecure();
 
-  const { data: users = [], isLoading } = useQuery({
+  const { data: users = [], isLoading, refetch } = useQuery({
     queryKey: ["users", searchTerm, selectedRole.value],
     queryFn: async () => {
-      // const res = await axios.get("/api/users", {
-      //   params: {
-      //     search: searchTerm,
-      //     role: selectedRole.value !== "all" ? selectedRole.value : undefined,
-      //   },
-      // });
-      // return res.data;
-
-      // Placeholder mock data for frontend development
-      const mockData = [
-        { _id: 1, name: "Sohail Ahmed", email: "sohail@example.com", role: "tourist" },
-        { _id: 2, name: "Rafiq Khan", email: "rafiq@example.com", role: "guide" },
-        { _id: 3, name: "Admin User", email: "admin@example.com", role: "admin" },
-      ];
-
-      return mockData.filter((user) => {
-        const matchesSearch =
-          user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-          user.email.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesRole =
-          selectedRole.value === "all" || user.role === selectedRole.value;
-        return matchesSearch && matchesRole;
+      const res = await axiosSecure.get("/users", {
+        params: {
+          search: searchTerm,
+          role: selectedRole.value !== "all" ? selectedRole.value : undefined,
+        },
       });
+      return res.data;
     },
   });
+
+  const handleDelete = async (id) => {
+    const confirm = await Swal.fire({
+      title: "Are you sure?",
+      text: "This user will be permanently deleted!",
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#e3342f",
+      cancelButtonColor: "#6c757d",
+      confirmButtonText: "Yes, delete it!",
+    });
+
+    if (confirm.isConfirmed) {
+      try {
+        await axiosSecure.delete(`/users/${id}`);
+        Swal.fire("Deleted!", "User has been deleted.", "success");
+        refetch();
+      } catch (err) {
+        Swal.fire("Error", "Something went wrong while deleting.", err);
+      }
+    }
+  };
 
   return (
     <div className="p-6">
@@ -91,12 +99,13 @@ const ManageUsers = () => {
                 <th>Name</th>
                 <th>Email</th>
                 <th className="text-center">Role</th>
+                <th className="text-center">Action</th>
               </tr>
             </thead>
             <tbody>
               {users.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="text-center p-4 text-gray-500">
+                  <td colSpan="5" className="text-center p-4 text-gray-500">
                     No users found
                   </td>
                 </tr>
@@ -107,6 +116,14 @@ const ManageUsers = () => {
                     <td>{user.name}</td>
                     <td>{user.email}</td>
                     <td className="text-center capitalize">{user.role}</td>
+                    <td className="text-center">
+                      <button
+                        onClick={() => handleDelete(user._id)}
+                        className="btn btn-sm btn-error"
+                      >
+                        Delete
+                      </button>
+                    </td>
                   </tr>
                 ))
               )}
