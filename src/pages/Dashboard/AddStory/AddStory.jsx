@@ -3,9 +3,14 @@ import { useNavigate } from "react-router-dom";
 import useAuth from "../../../hooks/useAuth";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import axios from "axios"; // Required for image and story upload
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
+
+const imgbbApiKey = import.meta.env.VITE_IMGBB_API_KEY;
 
 const AddStory = () => {
   const { user } = useAuth();
+  const axiosSecure = useAxiosSecure();
   const navigate = useNavigate();
   const [selectedImages, setSelectedImages] = useState([]);
 
@@ -21,30 +26,55 @@ const AddStory = () => {
     setSelectedImages(files);
   };
 
-  const onSubmit = (data) => {
-    const formData = new FormData();
-    formData.append("title", data.title);
-    formData.append("text", data.text);
-    formData.append("authorName", user?.displayName || "Anonymous");
-    formData.append("authorEmail", user?.email);
-    formData.append("authorPhoto", user?.photoURL || "");
-    formData.append("date", new Date().toISOString());
+  const uploadImagesToImgBB = async () => {
+    const uploadedUrls = [];
 
-    selectedImages.forEach((image) => {
-      formData.append("images", image);
-    });
+    for (const image of selectedImages) {
+      const formData = new FormData();
+      formData.append("image", image);
 
-    // For now, just log and mock success
-    console.log("Story data:", {
+      try {
+        const response = await axios.post(
+          `https://api.imgbb.com/1/upload?key=${imgbbApiKey}`,
+          formData
+        );
+        uploadedUrls.push(response.data.data.url);
+      } catch (error) {
+        console.error("Image upload failed:", error);
+        toast.error("Image upload failed. Please try again.");
+        return null;
+      }
+    }
+
+    return uploadedUrls;
+  };
+
+  const onSubmit = async (data) => {
+    const imageUrls = await uploadImagesToImgBB();
+    if (!imageUrls) return;
+
+    const story = {
       title: data.title,
       text: data.text,
-      images: selectedImages
-    });
+      authorName: user?.displayName || "Anonymous",
+      authorEmail: user?.email,
+      authorPhoto: user?.photoURL || "",
+      date: new Date().toISOString(),
+      images: imageUrls
+    };
 
-    toast.success("Story added successfully!");
-    reset();
-    setSelectedImages([]);
-    navigate("/dashboard/manage-stories");
+    try {
+      const res = await axiosSecure.post("/stories", story);
+      if (res.data.insertedId) {
+        toast.success("Story added successfully!");
+        reset();
+        setSelectedImages([]);
+        navigate("/dashboard/manage-stories");
+      }
+    } catch (err) {
+      console.error("Story submission failed:", err);
+      toast.error("Failed to add story.");
+    }
   };
 
   return (
