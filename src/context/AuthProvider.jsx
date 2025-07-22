@@ -2,25 +2,38 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { useEffect, useState } from "react";
 import { auth } from "../firebase/firebase.init";
 import AuthContext from "./AuthContext";
+import axios from "axios";
 
 const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);       // Firebase user
+  const [user, setUser] = useState(null);       // Firebase user + role
   const [loading, setLoading] = useState(true); // Auth state loading
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
-        // Only use Firebase user data; role will be fetched separately
-        const basicUser = {
-          uid: firebaseUser.uid,
-          email: firebaseUser.email,
-          displayName: firebaseUser.displayName,
-          photoURL: firebaseUser.photoURL,
-        };
-        setUser(basicUser);
+        try {
+          // Fetch user role from your backend using the email
+          const res = await axios.get(`http://localhost:5000/users/${firebaseUser.email}`);
+          const role = res.data?.role || "tourist"; // default fallback role
+
+          // Compose full user object with role
+          const fullUser = {
+            uid: firebaseUser.uid,
+            email: firebaseUser.email,
+            displayName: firebaseUser.displayName,
+            photoURL: firebaseUser.photoURL,
+            role: role,
+          };
+
+          setUser(fullUser);
+        } catch (error) {
+          console.error("Error fetching user role:", error);
+          setUser(null);
+        }
       } else {
         setUser(null);
       }
+
       setLoading(false);
     });
 

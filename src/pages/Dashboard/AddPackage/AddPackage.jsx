@@ -1,44 +1,81 @@
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-// import axios from "axios"; // Uncomment when backend is ready
 import { toast } from "react-hot-toast";
+import useAxiosSecure from "../../../hooks/useAxioSecure";
+
 
 const AddPackage = () => {
-  const { register, handleSubmit, reset } = useForm();
+  const { register, handleSubmit, reset, watch } = useForm();
   const queryClient = useQueryClient();
+  const axiosSecure = useAxiosSecure();
+  const imgbbApiKey = import.meta.env.VITE_IMGBB_API_KEY;
+
+  const selectedFiles = watch("images"); // ✅ Watch for file input
 
   const addPackageMutation = useMutation({
     mutationFn: async (newPackage) => {
-      // const res = await axios.post("/api/packages", newPackage);
-      // return res.data;
-      console.log("Saving package to backend:", newPackage);
+      const imageURLs = [];
+
+      for (let i = 0; i < newPackage.images.length; i++) {
+        const formData = new FormData();
+        formData.append("image", newPackage.images[i]);
+
+        const res = await fetch(
+          `https://api.imgbb.com/1/upload?key=${imgbbApiKey}`,
+          {
+            method: "POST",
+            body: formData,
+          }
+        );
+
+        const data = await res.json();
+        if (!data.success) throw new Error("Image upload failed");
+        imageURLs.push(data.data.url);
+      }
+
+      const finalPackage = {
+        title: newPackage.title,
+        description: newPackage.description,
+        location: newPackage.location,
+        duration: newPackage.duration,
+        price: newPackage.price,
+        category: newPackage.category,
+        itinerary: newPackage.itinerary,
+        images: imageURLs, // ✅ Save uploaded URLs
+        rating: 0,
+        reviews: [],
+        createdAt: new Date().toISOString(),
+      };
+
+      const res = await axiosSecure.post("/packages", finalPackage);
+      return res.data;
     },
     onSuccess: () => {
       toast.success("Package added successfully!");
       queryClient.invalidateQueries(["packages"]);
       reset();
     },
-    onError: () => {
+    onError: (error) => {
       toast.error("Failed to add package.");
+      console.error(error);
     },
   });
 
   const onSubmit = (data) => {
+    const files = selectedFiles;
+    if (!files || files.length === 0) {
+      toast.error("Please upload at least one image.");
+      return;
+    }
+
     const packageData = {
-      title: data.title,
-      description: data.description,
-      location: data.location,
-      duration: data.duration,
+      ...data,
       price: parseFloat(data.price),
-      image: data.image,
-      guideInfo: data.guideInfo,
-      itinerary: data.itinerary,
-      category: data.category,
-      rating: 0,
-      reviews: [],
-      createdAt: new Date().toISOString(),
+      duration: parseInt(data.duration),
+      images: files,
     };
 
+    console.log("Submitting package data:", packageData);
     addPackageMutation.mutate(packageData);
   };
 
@@ -115,21 +152,14 @@ const AddPackage = () => {
         </div>
 
         <div>
-          <label className="font-semibold">Image URL</label>
+          <label className="font-semibold">Upload Images</label>
           <input
-            {...register("image", { required: true })}
-            className="input input-bordered w-full"
-            placeholder="https://example.com/photo.jpg"
+            type="file"
+            multiple
+            {...register("images")}
+            className="file-input file-input-bordered w-full"
+            accept="image/*"
           />
-        </div>
-
-        <div>
-          <label className="font-semibold">Tour Guide Info</label>
-          <textarea
-            {...register("guideInfo")}
-            className="textarea textarea-bordered w-full"
-            placeholder="Details about guide..."
-          ></textarea>
         </div>
 
         <div>

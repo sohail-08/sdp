@@ -2,13 +2,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import useAxiosSecure from '../../hooks/useAxioSecure';
 
-
 const AllTrips = () => {
   const axiosSecure = useAxiosSecure();
 
-  const { data: packages = [], isLoading, error } = useQuery(['packages'], async () => {
-    const res = await axiosSecure.get('/packages');
-    return res.data;
+  const { data: packages = [], isLoading, error } = useQuery({
+    queryKey: ['packages'],
+    queryFn: async () => {
+      const res = await axiosSecure.get('/packages');
+      return res.data;
+    }
   });
 
   if (isLoading) return <p>Loading trips...</p>;

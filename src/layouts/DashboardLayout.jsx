@@ -4,7 +4,7 @@ import { FaUser, FaSuitcase, FaUserTie, FaPlus, FaUsers, FaEdit, FaBook, FaClipb
 import useAuth from "../hooks/useAuth";
 
 const DashboardLayout = () => {
-  const { user, role, loading } = useAuth();
+  const { user, loading } = useAuth();
 
   if (loading) {
     return (
@@ -32,7 +32,7 @@ const DashboardLayout = () => {
           </NavLink>
 
           {/* Tourist */}
-          {role === "tourist" && (
+          {user.role === "tourist" && (
             <>
               <NavLink to="/dashboard/my-bookings" className="btn btn-ghost justify-start">
                 <FaSuitcase className="mr-2" /> My Bookings
@@ -44,14 +44,14 @@ const DashboardLayout = () => {
           )}
 
           {/* Tour Guide */}
-          {role === "tour-guide" && (
+          {user.role === "tour-guide" && (
             <NavLink to="/dashboard/my-assigned-tours" className="btn btn-ghost justify-start">
               <FaClipboardList className="mr-2" /> Assigned Tours
             </NavLink>
           )}
 
           {/* Admin */}
-          {role === "admin" && (
+          {user.role === "admin" && (
             <>
               <NavLink to="/dashboard/add-package" className="btn btn-ghost justify-start">
                 <FaPlus className="mr-2" /> Add Package
