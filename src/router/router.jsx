@@ -84,7 +84,7 @@ export const router = createBrowserRouter([
 
       // Tourist Routes
       { path: "my-bookings", element: <MyBookings /> },
-      { path: "join-as-guide", element: <JoinAsTourGuide /> },
+      { path: "join-as-tour-guide", element: <JoinAsTourGuide /> },
 
       // Tour Guide Routes
       {

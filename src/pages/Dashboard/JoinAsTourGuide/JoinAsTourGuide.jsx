@@ -2,16 +2,27 @@ import { useForm } from "react-hook-form";
 import { useState } from "react";
 import { Dialog } from "@headlessui/react";
 import useAxiosSecure from "../../../hooks/useAxiosSecure";
+import useAuth from "../../../hooks/useAuth";
 
 
 const JoinAsTourGuide = () => {
   const { register, handleSubmit, reset } = useForm();
   const [isOpen, setIsOpen] = useState(false);
-  const axiosSecure = useAxiosSecure(); 
+  const axiosSecure = useAxiosSecure();
+  const { user } = useAuth(); // ✅ get logged-in user
 
   const onSubmit = async (data) => {
     try {
-      const res = await axiosSecure.post("/applications", data); 
+      const applicationData = {
+        ...data,
+        name: user?.displayName || "Unknown",
+        email: user?.email,
+        photoURL: user?.photoURL || "",
+        status: "pending", // optional, for backend filtering
+        submittedAt: new Date().toISOString(), // optional, for timestamp
+      };
+
+      const res = await axiosSecure.post("/applications", applicationData);
 
       if (res.data.insertedId || res.data.success) {
         setIsOpen(true);

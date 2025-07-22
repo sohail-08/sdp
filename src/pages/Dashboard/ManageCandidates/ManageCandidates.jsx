@@ -1,82 +1,53 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-// import axios from "axios"; // Uncomment when backend is ready
+
 import Swal from "sweetalert2";
 import { FaCheckCircle, FaTimesCircle } from "react-icons/fa";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 const ManageCandidates = () => {
   const queryClient = useQueryClient();
+  const axiosSecure = useAxiosSecure();
 
-  // Fetch all applications
+  // Fetch applications
   const { data: candidates = [], isLoading } = useQuery({
     queryKey: ["candidates"],
     queryFn: async () => {
-      // const res = await axios.get("/api/applications");
-      // return res.data;
-
-      // Mock data for frontend development
-      return [
-        {
-          _id: "1",
-          userId: "u101",
-          name: "Sohail Ahmed",
-          email: "sohail@example.com",
-          role: "tourist",
-          applicationTitle: "Passionate Tour Guide",
-          reason: "I love exploring and sharing stories.",
-          cvLink: "https://example.com/cv/sohail.pdf",
-        },
-        {
-          _id: "2",
-          userId: "u102",
-          name: "Rafiq Khan",
-          email: "rafiq@example.com",
-          role: "tourist",
-          applicationTitle: "Experienced in Sylhet Tours",
-          reason: "I've led 50+ tours in Sylhet region.",
-          cvLink: "https://example.com/cv/rafiq.pdf",
-        },
-      ];
+      const res = await axiosSecure.get("/applications");
+      return res.data;
     },
   });
+  console.log(candidates);
 
-  // Accept handler: Promote to tour-guide and delete application
   const handleAccept = async (candidate) => {
     const confirm = await Swal.fire({
       title: "Accept Candidate?",
-      text: `Are you sure you want to promote ${candidate.name} to Tour Guide?`,
+      text: `Promote ${candidate.name} to Tour Guide?`,
       icon: "question",
       showCancelButton: true,
       confirmButtonText: "Yes, Accept",
     });
 
     if (confirm.isConfirmed) {
-      // await axios.patch(`/api/users/${candidate.userId}/role`, { role: "guide" });
-      // await axios.delete(`/api/applications/${candidate._id}`);
-
-      console.log(`Accepted: ${candidate.name}`);
+      await axiosSecure.patch(`/applications/${candidate._id}/accept`);
+      await axiosSecure.delete(`/applications/${candidate._id}`);
       queryClient.invalidateQueries(["candidates"]);
-
       Swal.fire("Accepted!", `${candidate.name} is now a Tour Guide.`, "success");
     }
   };
 
-  // Reject handler: Just delete application
   const handleReject = async (candidate) => {
     const confirm = await Swal.fire({
-      title: "Reject Candidate?",
-      text: `Are you sure you want to reject ${candidate.name}'s application?`,
+      title: "Reject Application?",
+      text: `Reject ${candidate.name}'s application?`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonText: "Yes, Reject",
     });
 
     if (confirm.isConfirmed) {
-      // await axios.delete(`/api/applications/${candidate._id}`);
-
-      console.log(`Rejected: ${candidate.name}`);
+      await axiosSecure.delete(`/applications/${candidate._id}`);
       queryClient.invalidateQueries(["candidates"]);
-
-      Swal.fire("Rejected!", `${candidate.name}'s application has been removed.`, "info");
+      Swal.fire("Rejected!", `${candidate.name}'s application was removed.`, "info");
     }
   };
 
@@ -94,7 +65,7 @@ const ManageCandidates = () => {
                 <th>#</th>
                 <th>Name</th>
                 <th>Email</th>
-                <th>Application Title</th>
+                <th>Title</th>
                 <th>Reason</th>
                 <th>CV</th>
                 <th className="text-center">Actions</th>
@@ -125,23 +96,23 @@ const ManageCandidates = () => {
                         View CV
                       </a>
                     </td>
-                    <td className="text-center space-x-2">
-                     <div className="flex gap-3">
-                       <button
-                        onClick={() => handleAccept(candidate)}
-                        className="btn btn-sm btn-success tooltip"
-                        data-tip="Accept"
-                      >
-                        <FaCheckCircle />
-                      </button>
-                      <button
-                        onClick={() => handleReject(candidate)}
-                        className="btn btn-sm btn-error tooltip"
-                        data-tip="Reject"
-                      >
-                        <FaTimesCircle />
-                      </button>
-                     </div>
+                    <td className="text-center">
+                      <div className="flex gap-2 justify-center">
+                        <button
+                          onClick={() => handleAccept(candidate)}
+                          className="btn btn-sm btn-success tooltip"
+                          data-tip="Accept"
+                        >
+                          <FaCheckCircle />
+                        </button>
+                        <button
+                          onClick={() => handleReject(candidate)}
+                          className="btn btn-sm btn-error tooltip"
+                          data-tip="Reject"
+                        >
+                          <FaTimesCircle />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
