@@ -1,55 +1,37 @@
 import { FacebookShareButton, FacebookIcon } from "react-share";
 import { useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
 import useAuth from "../../../hooks/useAuth";
-
-// Dummy stories
-const dummyStories = [
-  {
-    id: 1,
-    title: "Exploring the Sundarbans",
-    summary: "Our adventure deep into the mangrove forest...",
-    image: "https://source.unsplash.com/400x250/?forest",
-    url: "https://wanderbd.com/story/1",
-  },
-  {
-    id: 2,
-    title: "Tea Trails of Srimangal",
-    summary: "A refreshing journey through tea gardens...",
-    image: "https://source.unsplash.com/400x250/?tea-garden",
-    url: "https://wanderbd.com/story/2",
-  },
-  {
-    id: 3,
-    title: "Cox’s Bazar Diaries",
-    summary: "The longest sea beach in the world, unmatched beauty...",
-    image: "https://source.unsplash.com/400x250/?beach",
-    url: "https://wanderbd.com/story/3",
-  },
-  {
-    id: 4,
-    title: "A Taste of Old Dhaka",
-    summary: "Cultural immersion and culinary exploration...",
-    image: "https://source.unsplash.com/400x250/?dhaka",
-    url: "https://wanderbd.com/story/4",
-  },
-];
+import { useQuery } from "@tanstack/react-query";
+import useAxios from "../../../hooks/useAxios"; // Axios instance with baseURL
 
 const TouristStories = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [stories, setStories] = useState([]);
+  const axios = useAxios();
 
-  useEffect(() => {
-    // Replace with random DB fetch later (MongoDB $sample)
-    setStories(dummyStories.sort(() => 0.5 - Math.random()).slice(0, 4));
-  }, []);
+  // Fetch stories using TanStack Query
+  const { data: stories = [], isLoading, isError } = useQuery({
+    queryKey: ["stories"],
+    queryFn: async () => {
+      const res = await axios.get("/stories");
+      return res.data;
+    },
+  });
 
   const handleShareClick = (url) => {
     if (!user) {
       navigate("/login", { state: { from: `/stories/share/${url.split("/").pop()}` } });
     }
   };
+
+  // Show loading state
+  if (isLoading) return <p className="text-center my-10">Loading stories...</p>;
+  if (isError) return <p className="text-center my-10 text-red-500">Failed to load stories.</p>;
+
+  // Pick 4 random stories
+  const randomStories = stories
+    .sort(() => 0.5 - Math.random())
+    .slice(0, 4);
 
   return (
     <section className="my-12 w-11/12 mx-auto">
@@ -59,19 +41,26 @@ const TouristStories = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stories.map((story) => (
-          <div key={story.id} className="bg-base-100 shadow-md rounded-lg overflow-hidden">
-            <img src={story.image} alt={story.title} className="w-full h-40 object-cover" />
+        {randomStories.map((story) => (
+          <div key={story._id} className="bg-base-100 shadow-md rounded-lg overflow-hidden">
+            <img
+              src={story.images?.[0] || "https://source.unsplash.com/400x250/?travel"}
+              alt={story.title}
+              className="w-full h-40 object-cover"
+            />
             <div className="p-4 space-y-2">
               <h3 className="text-xl font-semibold">{story.title}</h3>
-              <p className="text-sm text-gray-600">{story.summary}</p>
+              <p className="text-sm text-gray-600 line-clamp-3">{story.text}</p>
               <div className="flex justify-between items-center pt-2">
                 {user ? (
-                  <FacebookShareButton url={story.url}>
+                  <FacebookShareButton url={`https://wanderbd.com/story/${story._id}`}>
                     <FacebookIcon size={32} round />
                   </FacebookShareButton>
                 ) : (
-                  <button onClick={() => handleShareClick(story.url)} className="text-blue-600 hover:underline">
+                  <button
+                    onClick={() => handleShareClick(`https://wanderbd.com/story/${story._id}`)}
+                    className="text-blue-600 hover:underline"
+                  >
                     Login to Share
                   </button>
                 )}
@@ -82,7 +71,7 @@ const TouristStories = () => {
       </div>
 
       <div className="text-center mt-8">
-        <button onClick={() => navigate("/stories")} className="btn btn-primary">
+        <button onClick={() => navigate("/community")} className="btn btn-primary">
           All Stories
         </button>
       </div>

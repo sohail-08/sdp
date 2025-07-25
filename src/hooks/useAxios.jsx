@@ -1,30 +1,46 @@
-import axios from 'axios';
-import { useEffect, useState } from 'react';
+import { useEffect } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+
+const axiosSecure = axios.create({
+  baseURL: "http://localhost:5000", // ✅ Replace with your backend URL
+  withCredentials: true, // Only if you're using cookies — safe to leave
+});
 
 const useAxios = () => {
-  const [axiosInstance, setAxiosInstance] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const instance = axios.create({
-      baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000',
-      headers: {
-        'Content-Type': 'application/json',
+    const requestInterceptor = axiosSecure.interceptors.request.use(
+      (config) => {
+        const token = localStorage.getItem("access-token"); // ✅ Match your localStorage key
+        if (token) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
       },
-    });
+      (error) => Promise.reject(error)
+    );
 
-    // Optional: add interceptors
-    instance.interceptors.response.use(
+    const responseInterceptor = axiosSecure.interceptors.response.use(
       (response) => response,
       (error) => {
-        // Handle global errors (401, 403, etc.)
+        // Optional: redirect to login on 401
+        if (error.response?.status === 401 || error.response?.status === 403) {
+          navigate("/login");
+        }
         return Promise.reject(error);
       }
     );
 
-    setAxiosInstance(instance);
-  }, []);
+    // Cleanup
+    return () => {
+      axiosSecure.interceptors.request.eject(requestInterceptor);
+      axiosSecure.interceptors.response.eject(responseInterceptor);
+    };
+  }, [navigate]);
 
-  return axiosInstance;
+  return axiosSecure;
 };
 
 export default useAxios;
