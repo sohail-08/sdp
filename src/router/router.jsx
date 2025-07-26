@@ -126,7 +126,7 @@ export const router = createBrowserRouter([
       { path: "add-story", element: <AddStory /> },
       { path: "manage-stories", element: <ManageStories /> },
       { path: "edit-story/:id", element: <EditStory /> },
-      { path: "payment/:id", element: <Payment /> },
+      { path: "payment/:bookingId", element: <Payment /> },
     ],
   },
 ]);
