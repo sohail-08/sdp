@@ -1,61 +1,39 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 import { Link } from "react-router-dom";
 import useAuth from "../../../hooks/useAuth";
 
 const MyBookings = () => {
   const { user } = useAuth();
-  const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const axiosSecure = useAxiosSecure();
 
-  useEffect(() => {
-    // Fetch user's bookings from the server
-    const fetchBookings = async () => {
-      try {
-        // TODO: Replace with real API call
-        const dummyData = [
-          {
-            _id: "booking1",
-            packageName: "Sundarban Adventure",
-            guideName: "Rahim Uddin",
-            tourDate: "2025-08-12",
-            price: 12000,
-            status: "Pending",
-          },
-          {
-            _id: "booking2",
-            packageName: "Cox's Bazar Beach Tour",
-            guideName: "Karim Hossain",
-            tourDate: "2025-09-05",
-            price: 9500,
-            status: "Accepted",
-          },
-        ];
-        setBookings(dummyData);
-        setLoading(false);
-      } catch (error) {
-        console.error("Error fetching bookings:", error);
-      }
-    };
-
-    if (user?.email) {
-      fetchBookings();
-    }
-  }, [user]);
+  const {
+    data: bookings = [],
+    isLoading,
+    refetch,
+  } = useQuery({
+    queryKey: ["myBookings", user?.email],
+    enabled: !!user?.email,
+    queryFn: async () => {
+      const res = await axiosSecure.get(`/bookings?email=${user.email}`);
+      return res.data;
+    },
+  });
 
   const handleCancel = async (bookingId) => {
     const confirmCancel = confirm("Are you sure you want to cancel this booking?");
     if (!confirmCancel) return;
 
     try {
-      // TODO: Replace with DELETE API
-      setBookings(prev => prev.filter(b => b._id !== bookingId));
+      await axiosSecure.delete(`/bookings/${bookingId}`);
       alert("Booking cancelled.");
+      refetch();
     } catch (error) {
       console.error("Cancel error:", error);
     }
   };
 
-  if (loading) return <p className="p-5">Loading bookings...</p>;
+  if (isLoading) return <p className="p-5">Loading bookings...</p>;
 
   return (
     <div className="p-5">

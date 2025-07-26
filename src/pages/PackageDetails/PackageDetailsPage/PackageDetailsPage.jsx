@@ -88,6 +88,7 @@ const PackageDetailsPage = () => {
           Book Your Tour
         </h2>
         <BookingForm
+          price={tourPackage.price}
           packageName={tourPackage.title}
           user={currentUser}
           guides={tourGuides}

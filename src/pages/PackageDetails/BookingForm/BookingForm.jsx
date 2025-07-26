@@ -1,12 +1,16 @@
 import { useForm, Controller } from "react-hook-form";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
-const BookingForm = ({ packageName, user, guides }) => {
+const BookingForm = ({ price, packageName, user, guides }) => {
+  const axiosSecure = useAxiosSecure();
+
   const {
     register,
     handleSubmit,
     control,
+    reset,
     formState: { errors },
   } = useForm({
     defaultValues: {
@@ -14,20 +18,38 @@ const BookingForm = ({ packageName, user, guides }) => {
       touristName: user?.name || "",
       touristEmail: user?.email || "",
       touristImage: user?.photoURL || "",
-      price: "",
+      price: price || "",
       tourDate: new Date(),
       tourGuide: "",
     },
   });
 
-  const onSubmit = (data) => {
-    console.log("Booking Data:", data);
-    // TODO: Implement booking submission logic here
-    alert("Booking submitted!");
+  const onSubmit = async (data) => {
+    try {
+      const bookingData = {
+        ...data,
+        status: "Pending",
+      };
+
+      const res = await axiosSecure.post("/bookings", bookingData);
+
+      if (res.data.insertedId || res.data.acknowledged) {
+        alert("Booking successful!");
+        reset();
+      } else {
+        alert("Booking failed. Please try again.");
+      }
+    } catch (error) {
+      console.error("Booking submission error:", error);
+      alert("Something went wrong. Please try again later.");
+    }
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-md mx-auto bg-white p-6 rounded-lg shadow-md">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="space-y-6 max-w-md mx-auto bg-white p-6 rounded-lg shadow-md"
+    >
       {/* Package Name (read-only) */}
       <div>
         <label className="block font-semibold mb-1">Name of the Package</label>
@@ -72,16 +94,15 @@ const BookingForm = ({ packageName, user, guides }) => {
         />
       </div>
 
-      {/* Price */}
+      {/* Price (read-only) */}
       <div>
         <label className="block font-semibold mb-1">Price</label>
         <input
           type="number"
-          {...register("price", { required: "Price is required", min: 0 })}
-          placeholder="Enter price"
-          className={`input input-bordered w-full ${errors.price ? "border-error" : ""}`}
+          {...register("price")}
+          readOnly
+          className="input input-bordered w-full bg-gray-100 cursor-not-allowed"
         />
-        {errors.price && <p className="text-error mt-1 text-sm">{errors.price.message}</p>}
       </div>
 
       {/* Tour Date */}
@@ -102,7 +123,9 @@ const BookingForm = ({ packageName, user, guides }) => {
             />
           )}
         />
-        {errors.tourDate && <p className="text-error mt-1 text-sm">{errors.tourDate.message}</p>}
+        {errors.tourDate && (
+          <p className="text-error mt-1 text-sm">{errors.tourDate.message}</p>
+        )}
       </div>
 
       {/* Tour Guide Dropdown */}
@@ -122,7 +145,9 @@ const BookingForm = ({ packageName, user, guides }) => {
             </option>
           ))}
         </select>
-        {errors.tourGuide && <p className="text-error mt-1 text-sm">{errors.tourGuide.message}</p>}
+        {errors.tourGuide && (
+          <p className="text-error mt-1 text-sm">{errors.tourGuide.message}</p>
+        )}
       </div>
 
       <button
