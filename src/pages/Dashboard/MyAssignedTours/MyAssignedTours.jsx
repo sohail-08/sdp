@@ -1,61 +1,51 @@
 import { useState } from "react";
 import { Dialog } from "@headlessui/react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-// import axios from "axios"; // Uncomment when backend is ready
+import useAuth from "../../../hooks/useAuth";
+import useAxiosSecure from "../../../hooks/useAxiosSecure";
 
 const MyAssignedTours = () => {
+  const { user } = useAuth();
+  const axiosSecure = useAxiosSecure();
   const [selectedTour, setSelectedTour] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const queryClient = useQueryClient();
 
-  // Fetch assigned tours (Replace with real query)
+  // Fetch assigned tours from backend using the logged-in user's email
   const { data: tours = [], isLoading } = useQuery({
-    queryKey: ["assignedTours"],
+    queryKey: ["assignedTours", user?.email],
+    enabled: !!user?.email,
     queryFn: async () => {
-      // const res = await axios.get("/api/assigned-tours");
-      // return res.data;
-      return [
-        {
-          _id: "1",
-          packageName: "Sundarbans Adventure",
-          touristName: "John Doe",
-          tourDate: "2025-08-15",
-          price: 300,
-          status: "In Review", // "Pending", "In Review", "Accepted", "Rejected"
-        },
-        {
-          _id: "2",
-          packageName: "Cox's Bazar Sunset",
-          touristName: "Jane Smith",
-          tourDate: "2025-09-01",
-          price: 400,
-          status: "Pending",
-        },
-      ];
+      const res = await axiosSecure.get(`/bookings/guide/${user.email}`);
+      return res.data;
     },
   });
 
-  // Mutation for rejecting
+  // Mutation for rejecting a tour
   const rejectTourMutation = useMutation({
     mutationFn: async (id) => {
-      // await axios.patch(`/api/tours/reject/${id}`);
-      console.log(`Rejected tour with ID: ${id}`);
+      const res = await axiosSecure.patch(`/bookings/${id}`, {
+        status: "Rejected",
+      });
+      return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(["assignedTours"]);
+      queryClient.invalidateQueries(["assignedTours", user.email]);
       setIsModalOpen(false);
     },
   });
 
-  // Mutation for accepting
+  // Mutation for accepting a tour
   const acceptTourMutation = useMutation({
     mutationFn: async (id) => {
-      // await axios.patch(`/api/tours/accept/${id}`);
-      console.log(`Accepted tour with ID: ${id}`);
+      const res = await axiosSecure.patch(`/bookings/${id}`, {
+        status: "Accepted",
+      });
+      return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(["assignedTours"]);
+      queryClient.invalidateQueries(["assignedTours", user.email]);
     },
   });
 
@@ -95,14 +85,15 @@ const MyAssignedTours = () => {
                 <td>{index + 1}</td>
                 <td>{tour.packageName}</td>
                 <td>{tour.touristName}</td>
-                <td>{tour.tourDate}</td>
+                <td>{new Date(tour.tourDate).toLocaleDateString()}</td>
                 <td>${tour.price}</td>
                 <td>{tour.status}</td>
                 <td className="space-x-2">
                   <button
                     disabled={tour.status !== "In Review"}
                     onClick={() => acceptTourMutation.mutate(tour._id)}
-                    className={`btn btn-success btn-sm ${tour.status !== "In Review" ? "opacity-50 cursor-not-allowed" : ""}`}
+                    className={`btn btn-success btn-sm ${tour.status !== "In Review" ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
                   >
                     Accept
                   </button>

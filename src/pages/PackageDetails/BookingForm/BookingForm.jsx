@@ -26,10 +26,17 @@ const BookingForm = ({ price, packageName, user, guides }) => {
 
   const onSubmit = async (data) => {
     try {
+      const selectedGuide = JSON.parse(data.tourGuide);
+
       const bookingData = {
         ...data,
+        tourGuideName: selectedGuide.name,
+        tourGuideEmail: selectedGuide.email,
         status: "Pending",
       };
+
+      // Optional: remove original field to avoid confusion
+      delete bookingData.tourGuide;
 
       const res = await axiosSecure.post("/bookings", bookingData);
 
@@ -140,7 +147,10 @@ const BookingForm = ({ price, packageName, user, guides }) => {
             Select a tour guide
           </option>
           {guides.map((guide) => (
-            <option key={guide.id} value={guide.name}>
+            <option
+              key={guide.id}
+              value={JSON.stringify({ name: guide.name, email: guide.email })}
+            >
               {guide.name}
             </option>
           ))}
